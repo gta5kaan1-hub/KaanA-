@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAAN AI | Voice Assistant</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #142b45, #080d18 60%);
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  width: 90%;
+  max-width: 650px;
+  text-align: center;
+  padding: 35px 20px;
+}
+
+h1 {
+  font-size: 48px;
+  letter-spacing: 7px;
+  color: #55caff;
+  text-shadow: 0 0 25px #168bff;
+}
+
+.subtitle {
+  color: #9eb8d1;
+  margin-top: 12px;
+}
+
+.orb {
+  width: 190px;
+  height: 190px;
+  margin: 55px auto 30px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(145deg,#102c49,#07111f);
+  border: 2px solid #35baff;
+  box-shadow: 0 0 35px #168bff66,
+              inset 0 0 30px #168bff33;
+  font-size: 65px;
+  transition: .3s;
+}
+
+.orb.active {
+  animation: pulse 1.5s infinite;
+  border-color: #7de4ff;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 65px #24bfff;
+    transform: scale(1.06);
+  }
+}
+
+.status {
+  color: #75d5ff;
+  min-height: 25px;
+  margin: 20px;
+}
+
+button {
+  padding: 15px 25px;
+  margin: 7px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  transform: translateY(-3px);
+}
+
+.start {
+  background: #35baff;
+  color: #06101d;
+}
+
+.stop {
+  background: #28394d;
+  color: white;
+}
+
+.panel {
+  margin-top: 35px;
+  padding: 20px;
+  border: 1px solid #284766;
+  border-radius: 15px;
+  background: #101c2b;
+}
+
+#heard {
+  color: #c5d9ee;
+  margin-top: 15px;
+  min-height: 25px;
+}
+
+#result a {
+  color: #65cfff;
+  display: inline-block;
+  margin-top: 12px;
+}
+
+.footer {
+  margin-top: 35px;
+  color: #71869d;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>KAAN AI</h1>
+  <p class="subtitle">PERSONAL VOICE ASSISTANT</p>
+
+  <div class="orb" id="orb">🎙️</div>
+
+  <div class="status" id="status">
+    Sistem hazır. Dinlemeyi başlat.
+  </div>
+
+  <button class="start" onclick="startListening()">
+    🎙 DİNLEMEYİ BAŞLAT
+  </button>
+
+  <button class="stop" onclick="stopListening()">
+    ■ DURDUR
+  </button>
+
+  <div class="panel">
+    <h3>KAAN AI DURUMU</h3>
+    <p id="heard">Henüz komut verilmedi.</p>
+    <div id="result"></div>
+  </div>
+
+  <div class="footer">
+    KAAN AI © 2026 | YOUR PERSONAL ASSISTANT
+  </div>
+
+</div>
+
+<script>
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let recognition;
+let listening = false;
+
+const statusText = document.getElementById("status");
+const heardText = document.getElementById("heard");
+const orb = document.getElementById("orb");
+const result = document.getElementById("result");
+
+function speak(text) {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "tr-TR";
+  speech.rate = 1;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(speech);
+}
+
+function openWebsite(name, url) {
+  result.innerHTML = "";
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = name + " sitesini açmak için tıkla";
+
+  result.appendChild(link);
+  statusText.textContent = name + " hazır.";
+  speak(name + " açılmaya hazır. Ekrandaki bağlantıya tıkla.");
+}
+
+function handleCommand(command) {
+  const text = command.toLocaleLowerCase("tr-TR");
+
+  if (text.includes("youtube")) {
+    openWebsite("YouTube", "https://www.youtube.com");
+  }
+  else if (text.includes("google")) {
+    openWebsite("Google", "https://www.google.com");
+  }
+  else if (text.includes("spotify")) {
+    openWebsite("Spotify", "https://open.spotify.com");
+  }
+  else if (text.includes("kick")) {
+    openWebsite("Kick", "https://kick.com");
+  }
+  else {
+    statusText.textContent = "Komut tanınmadı.";
+    speak("Üzgünüm, bu komutu henüz bilmiyorum.");
+  }
+}
+
+function startListening() {
+  if (!SpeechRecognition) {
+    statusText.textContent =
+      "Tarayıcın ses tanımayı desteklemiyor. Chrome kullan.";
+    return;
+  }
+
+  if (listening) return;
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "tr-TR";
+  recognition.continuous = true;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    listening = true;
+    orb.classList.add("active");
+    statusText.textContent = "Seni dinliyorum...";
+  };
+
+  recognition.onresult = (event) => {
+    const text =
+      event.results[event.results.length - 1][0].transcript;
+
+    heardText.textContent = "Sen: " + text;
+    handleCommand(text);
+  };
+
+  recognition.onerror = (event) => {
+    statusText.textContent = "Hata: " + event.error;
+  };
+
+  recognition.onend = () => {
+    if (listening) {
+      try {
+        recognition.start();
+      } catch (error) {}
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    statusText.textContent = "Mikrofon başlatılamadı.";
+  }
+}
+
+function stopListening() {
+  listening = false;
+
+  if (recognition) {
+    recognition.stop();
+  }
+
+  orb.classList.remove("active");
+  statusText.textContent = "Dinleme durduruldu.";
+  speak("Dinlemeyi durdurdum.");
+}
+</script>
+
+</body>
+</html>
